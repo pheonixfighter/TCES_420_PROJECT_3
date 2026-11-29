@@ -16,7 +16,7 @@ typedef struct{
     int completed;
 } job;
 
-job initialize_job(int, int, int*);
+job job_initialize(int, int, int*);
 
 
 

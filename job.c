@@ -17,7 +17,7 @@
 */
 #define NUMBER_VALUES_PER_PHASE 2
 
-job initialize_job(int theId, int theNumPhases, int * thePhaseData){
+job job_initialize(int theId, int theNumPhases, int * thePhaseData){
     job new_job;
     new_job.id = theId;
     new_job.num_phases = theNumPhases;

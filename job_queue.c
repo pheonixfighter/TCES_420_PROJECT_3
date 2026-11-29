@@ -16,18 +16,42 @@
 job_queue job_queue_init(){
     job_queue new_queue;
     new_queue.size = 0;
-    new_queue.data = malloc(QUEUE_BASE_BACKING_SIZE * sizeof(*new_queue.data));
+    new_queue.backing_size = QUEUE_BASE_BACKING_SIZE;
+    new_queue.data = calloc(QUEUE_BASE_BACKING_SIZE, sizeof(*new_queue.data));
     return new_queue;
 }
 
 void job_queue_add(job_queue* theQueue, job * theJob){
-    
+    // checks for the backing array being full
+    if(theQueue->backing_size == theQueue->size){
+        job **new_data = calloc(theQueue->backing_size * 2, sizeof(*theQueue->data));
+        theQueue->backing_size *= 2;
+        for(int i = 1; i < theQueue->size; i++){
+            new_data[i] = theQueue->data[i];
+        }
+        free(theQueue->data);
+        theQueue->data = new_data;
+    }
+
+    // Adds an element to the queue
+    theQueue->data[theQueue->size] = theJob;
+    theQueue->size++;
 }
 
-job job_queue_remove(job_queue * theQueue){
-
+job* job_queue_remove(job_queue* theQueue){
+    if(theQueue->size == 0){
+        return NULL;
+    } else{
+        job* firstJob = theQueue->data[0];
+        // Implementing shift because there is not enough time to implement a circular queue
+        // Not nulling the tail pointer in the queue for efficiency
+        for(int i = 0; i < theQueue->size - 1; i++){
+            theQueue->data[i] = theQueue->data[i + 1];
+        }
+        return firstJob;
+    }
 }
 
-int job_queue_size(job_queue * theQueue){
-    
+int job_queue_size(job_queue* theQueue){
+    return theQueue->size;
 }

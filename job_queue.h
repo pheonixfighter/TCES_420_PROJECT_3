@@ -26,6 +26,7 @@
  */
 typedef struct{
     unsigned int size;
+    unsigned int backing_size;
     job **data;
 } job_queue;
 
@@ -51,7 +52,7 @@ void job_queue_add(job_queue*, job*);
  * @param theQueue The queues to be from removed from
  * @return job The job removed from teh queue
  */
-job job_queue_remove(job_queue*);
+job* job_queue_remove(job_queue*);
 
 /**
  * @brief Returns the size of a job queue
