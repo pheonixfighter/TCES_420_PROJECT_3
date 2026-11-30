@@ -11,6 +11,7 @@
 
 
 #include "job.h"
+#include <pthread.h>
 
 #ifndef JOB_QUEUE
 #define JOB_QUEUE
@@ -28,6 +29,7 @@ typedef struct{
     unsigned int size;
     unsigned int backing_size;
     job **data;
+    pthread_mutex_t lock;
 } job_queue;
 
 /**

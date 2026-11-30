@@ -11,13 +11,16 @@
 
 #include "job_queue.h"
 #include "job.h"
+#include <pthread.h>
 #include <stdlib.h>
+
 
 job_queue job_queue_init(){
     job_queue new_queue;
     new_queue.size = 0;
     new_queue.backing_size = QUEUE_BASE_BACKING_SIZE;
     new_queue.data = calloc(QUEUE_BASE_BACKING_SIZE, sizeof(*new_queue.data));
+    pthread_mutex_init(&new_queue.lock, NULL);
     return new_queue;
 }
 
