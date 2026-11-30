@@ -10,13 +10,27 @@
  */
 
 #include "job_queue.h"
-#include "job.h"
 
- int main(void){
+
+#define IO_THREAD_NUMBER 4
+#define PROCESSOR_THREAD_NUMBER 8
+#define ASSIGNMENT_THREAD_NUMBER 4
+
+
+job_queue processor_queue;
+job_queue IO_queue;
+job_queue finish_queue;
+
+int main(void){
+   processor_queue = job_queue_init();
+   IO_queue = job_queue_init();
+   finish_queue = job_queue_init();
+
+   
+
+
+
+
     
-
-
-
-    
-    return 0;
+   return 0;
  }

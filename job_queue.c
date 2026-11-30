@@ -25,6 +25,7 @@ job_queue job_queue_init(){
 }
 
 void job_queue_add(job_queue* theQueue, job * theJob){
+    pthread_mutex_lock(&theQueue->lock);
     // checks for the backing array being full
     if(theQueue->backing_size == theQueue->size){
         job **new_data = calloc(theQueue->backing_size * 2, sizeof(*theQueue->data));
@@ -39,9 +40,11 @@ void job_queue_add(job_queue* theQueue, job * theJob){
     // Adds an element to the queue
     theQueue->data[theQueue->size] = theJob;
     theQueue->size++;
+    pthread_mutex_unlock(&theQueue->lock);
 }
 
 job* job_queue_remove(job_queue* theQueue){
+    pthread_mutex_lock(&theQueue->lock);
     if(theQueue->size == 0){
         return NULL;
     } else{
@@ -53,7 +56,10 @@ job* job_queue_remove(job_queue* theQueue){
         }
         return firstJob;
     }
+    pthread_mutex_unlock(&theQueue->lock);
 }
+
+// TODO: Add a peek function
 
 int job_queue_size(job_queue* theQueue){
     return theQueue->size;

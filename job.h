@@ -1,6 +1,13 @@
-
-
-
+/**
+ * @file job.h
+ * @author Robert Cromer
+ * @brief Contains functions for the jobs
+ * @version 0.1
+ * @date 2026-11-30
+ * 
+ * @copyright Copyright (c) 2026
+ * 
+ */
 
 
 #ifndef JOB
