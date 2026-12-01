@@ -57,9 +57,17 @@ void job_queue_add(job_queue*, job*);
 job* job_queue_remove(job_queue*);
 
 /**
+ * @brief 
+ *
+ * @param theQueue the queue being investigated
+ * @return job* the job at the front of the queue
+ */
+job* job_queue_peek(job_queue*);
+
+/**
  * @brief Returns the size of a job queue
  * 
- * @param theQueue 
+ * @param theQueue the queue being checked for size
  * @return int 
  */
 int job_queue_size(job_queue*);

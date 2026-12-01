@@ -60,6 +60,9 @@ job* job_queue_remove(job_queue* theQueue){
 }
 
 // TODO: Add a peek function
+job* job_queue_peek(job_queue* theQueue){
+    return theQueue->data[0];
+}
 
 int job_queue_size(job_queue* theQueue){
     return theQueue->size;
