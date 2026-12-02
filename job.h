@@ -21,6 +21,7 @@ typedef struct{
     unsigned int id, num_phases, current_phase;
     int *phase_type_and_duration;
     int completed;
+    int creator_thread_number;
 } job;
 
 job job_initialize(int, int, int*);
