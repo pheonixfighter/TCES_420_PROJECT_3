@@ -9,7 +9,9 @@
  * 
  */
 
+#include "job.h"
 #include "job_queue.h"
+#include <stdlib.h>
 
 
 #define IO_THREAD_NUMBER 4
@@ -22,15 +24,12 @@ job_queue IO_queue;
 job_queue finish_queue;
 
 int main(void){
-   processor_queue = job_queue_init();
-   IO_queue = job_queue_init();
-   finish_queue = job_queue_init();
+  srand(time(NULL));
+  
+  job_queue io_queue = job_queue_init();
+  job_queue processor_queue = job_queue_init();
+  job_queue finish_queue = job_queue_init();
 
-   
+  
 
-
-
-
-    
-   return 0;
- }
+}

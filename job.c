@@ -10,6 +10,10 @@
  */
 
 #include "job.h"
+#include <time.h>
+#include <stdlib.h>
+#include <math.h>
+
 
 /**
 * @brief How many pieces of data are stored per phase in a job
@@ -17,11 +21,31 @@
 */
 #define NUMBER_VALUES_PER_PHASE 2
 
-job job_initialize(int theId, int theNumPhases, int * thePhaseData){
+/**
+ * @brief generates a job with random time intervals for each phase. 
+ * 
+ * @param theID the process ID to assign the job
+ * @param theNumPhases How many phases the job will have
+ * @return job 
+ */
+job job_generate(int theID, int theNumPhases, int creator_thread){
+
     job new_job;
-    new_job.id = theId;
+    new_job.id = theID;
     new_job.num_phases = theNumPhases;
-    new_job.phase_type_and_duration = thePhaseData;
-    new_job.current_phase = 0; // Current phase initialized to 0, and will be modified when the phase is complete on the CPU thread
+    new_job.completed = 0;
+
+
+    // creates 1-d collection of 2-element arrays where the first index contains the type of phase and the second 
+    // index contains the duration of the phase in milliseconds
+    int* new_type_and_duration = calloc(NUMBER_VALUES_PER_PHASE * theNumPhases, sizeof(int));
+    for(int i = 0; i < theNumPhases; i++){
+        new_type_and_duration[2 * i] = i % 2;
+        new_type_and_duration[2 * i + 1] = ceil(((double)rand() / RAND_MAX) * 20);
+    }
+
+    new_job.phase_type_and_duration = new_type_and_duration;
+    new_job.completed = 0;
+
     return new_job;
 }

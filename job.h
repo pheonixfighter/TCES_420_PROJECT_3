@@ -13,6 +13,9 @@
 #ifndef JOB
 #define JOB 
 
+
+#define JOB_MAX_PHASE_DURATION_MILLIS 20
+
 /**
  * @brief A typedef representing the process being onboarded to the CPU
  * 
@@ -24,7 +27,7 @@ typedef struct{
     int creator_thread_number;
 } job;
 
-job job_initialize(int, int, int*);
+job job_generate(int, int, int);
 
 
 

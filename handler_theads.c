@@ -10,7 +10,9 @@
  */
 
 #include "handler_threads.h"
+#include "job.h"
 #include <pthread.h>
+#include <time.h>
 
 /**
  * @brief A function designed to emulate the IO and processor threads in the main execution
@@ -43,6 +45,7 @@ void* io_thread(void* args){
 
 void* subission_thread(void* args){
     processor_thread_param_t* thread_data = (processor_thread_param_t*) args;
+
 
     return NULL;
 }
