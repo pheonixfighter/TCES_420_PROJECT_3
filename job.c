@@ -10,7 +10,6 @@
  */
 
 #include "job.h"
-#include <time.h>
 #include <stdlib.h>
 #include <math.h>
 
@@ -20,12 +19,14 @@
 * 
 */
 #define NUMBER_VALUES_PER_PHASE 2
+#define MAX_PHASE_DURATION_MILLIS 20
 
 /**
  * @brief generates a job with random time intervals for each phase. 
  * 
  * @param theID the process ID to assign the job
  * @param theNumPhases How many phases the job will have
+ * @param creator_thread The thread that created the job
  * @return job 
  */
 job job_generate(int theID, int theNumPhases, int creator_thread){
@@ -41,7 +42,7 @@ job job_generate(int theID, int theNumPhases, int creator_thread){
     int* new_type_and_duration = calloc(NUMBER_VALUES_PER_PHASE * theNumPhases, sizeof(int));
     for(int i = 0; i < theNumPhases; i++){
         new_type_and_duration[2 * i] = i % 2;
-        new_type_and_duration[2 * i + 1] = ceil(((double)rand() / RAND_MAX) * 20);
+        new_type_and_duration[2 * i + 1] = ceil(((double)rand() / RAND_MAX) * MAX_PHASE_DURATION_MILLIS);
     }
 
     new_job.phase_type_and_duration = new_type_and_duration;

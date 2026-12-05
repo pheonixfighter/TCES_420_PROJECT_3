@@ -14,7 +14,6 @@
 #define JOB 
 
 
-#define JOB_MAX_PHASE_DURATION_MILLIS 20
 
 /**
  * @brief A typedef representing the process being onboarded to the CPU
@@ -27,6 +26,14 @@ typedef struct{
     int creator_thread_number;
 } job;
 
+/**
+ * @brief generates a job with random time intervals for each phase. 
+ * 
+ * @param theID the process ID to assign the job
+ * @param theNumPhases How many phases the job will have
+ * @param creator_thread The thread that created the job
+ * @return job 
+ */
 job job_generate(int, int, int);
 
 

@@ -20,7 +20,9 @@
  * 
  */
 typedef struct{
-    job_queue* run_queue, io_queue, finish_queue;
+    job_queue* run_queue;
+    job_queue* io_queue;
+    job_queue* finish_queue;
     int thread_number;
 }processor_thread_param_t;
 
