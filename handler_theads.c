@@ -40,6 +40,7 @@ void print_process_execution(int, queue_type_t, int);
 double calculate_running_time();
 
 // Global variables used throughout the threads
+int zero_processes = 1; // A boolean flag that is used to indicate that no processes have been submitted yet
 int current_process_count = 0;
 pthread_mutex_t process_count_lock = PTHREAD_MUTEX_INITIALIZER;
 
@@ -55,7 +56,7 @@ void* run_thread(void* args){
     processor_thread_param_t* thread_data = (processor_thread_param_t*) args;
     job* current_job = job_queue_remove(thread_data->io_queue);
 
-    while(current_process_count > 0 || job_queue_size(thread_data->io_queue)){
+    while(current_process_count > 0 || zero_processes){
         if (current_job != NULL){
             // Sleeps for the time the program is supposed to run
             sleep_milliseconds(current_job->phase_type_and_duration[current_job->current_phase]);
@@ -95,7 +96,7 @@ void* run_thread(void* args){
 void* io_thread(void* args){
     processor_thread_param_t* thread_data = (processor_thread_param_t*) args;
 
-    while(current_process_count > 0 || job_queue_size(thread_data->io_queue)){
+    while(current_process_count > 0 || zero_processes){
 
         job* next_io_job = job_queue_remove(thread_data->io_queue);
         if (next_io_job != NULL){
@@ -149,7 +150,8 @@ void* submission_thread(void* args){
             *new_job = job_generate(current_process_count++, phase_number, thread_data->thread_number);
 
             job_queue_add(thread_data->run_queue, new_job);
-            
+            zero_processes = zero_processes && 0; // disable the zero_processes flag
+
             pthread_mutex_unlock(&process_count_lock);
             printf("[%.10lf] Process %d has been created and submitted to CPU thread", calculate_running_time(), new_job->id);
             running_threads_submitted++;
