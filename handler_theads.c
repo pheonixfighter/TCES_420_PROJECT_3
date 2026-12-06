@@ -23,8 +23,19 @@
 #define MAX_PROCESSES_CREATED 10
 #define MAX_PHASES_PER_PROCESS 10
 
+/**
+ * @brief An enum representing the three different types of queues
+ * 
+ */
+typedef enum{
+    CPU, 
+    IO, 
+    Finish
+}queue_type_t;
+
 // function prototypes
 void sleep_milliseconds(int);
+void print_transfer(int, int, queue_type_t, queue_type_t);
 
 // Global variables used throughout the threads
 int current_process_count = 0;
@@ -53,14 +64,22 @@ void* run_thread(void* args){
             // move process to finished queue
             current_job->completed = 1;
             job_queue_add(thread_data->finish_queue, current_job);
-        } else { // put on run queue
+            print_transfer(
+                current_job->id, 
+                thread_data->thread_number, 
+                CPU, 
+                Finish
+            );
+        } else { // put on IO queue
             job_queue_add(thread_data->run_queue, current_job);
+            print_transfer(
+                current_job->id,
+                thread_data->thread_number, 
+                CPU, 
+                IO
+            );
         }
-        // TODO: add print statemtnes for transition between queues
     }
-
-    // then pull it off 
-    // see task next steps
     return NULL;
 }
 
@@ -80,16 +99,28 @@ void* io_thread(void* args){
             if(++next_io_job->current_phase == next_io_job->num_phases){ // checks if completed, then puts on finish queue
                 next_io_job->completed = 1;
                 job_queue_add(thread_data->finish_queue, next_io_job);
+                print_transfer(
+                    next_io_job->id,
+                    thread_data->thread_number,
+                    IO, 
+                    Finish
+                );
             } else {
                 job_queue_add(thread_data->run_queue, next_io_job);
+                print_transfer(
+                    next_io_job->id, 
+                    thread_data->thread_number, 
+                    IO, 
+                    CPU
+                );
             }
             // TODO: Print the queue movement of the process to either finish or processor
         } // else do nothing
     }
     return NULL;
 }
-
-void* subission_thread(void* args){
+ 
+void* submission_thread(void* args){ 
     processor_thread_param_t* thread_data = (processor_thread_param_t*) args;
     int running_threads_submitted = 0;
     struct timespec interval_start, time_since_start;
@@ -131,9 +162,44 @@ void* subission_thread(void* args){
 }
 
 void sleep_milliseconds(int millis){
-    struct timespec ts, rem;
+    struct timespec ts, rem; 
     ts.tv_nsec = millis* 1e6;
     while(nanosleep(&ts, &rem) == -1 && errno == EINTR){
         ts = rem;
     }
+}
+
+
+double calculate_running_time(){ 
+    struct timespec current_time;
+    return current_time.tv_sec + (double)current_time.tv_nsec * 1e-9;
+}
+
+char* evaluate_processor_medium_type(queue_type_t theQueueType){
+    switch (theQueueType) {
+        CPU:
+        return "CPU";
+        IO:
+        return "IO";
+        Finish:
+        return "Finish";
+        default:
+        return "";
+    }
+}
+
+void print_transfer(
+    int thePID,
+    int theThreadNumber,
+    queue_type_t theHandlerType, 
+    queue_type_t theDestinationType
+){
+    printf(
+        "[%.10lf] PID %d has finished on %s handler %d and is being moved to the %s Queue", 
+        calculate_running_time(), 
+        thePID, 
+        evaluate_processor_medium_type(theHandlerType),
+        theThreadNumber, 
+        evaluate_processor_medium_type(theDestinationType)
+    );
 }
