@@ -36,6 +36,8 @@ typedef enum{
 // function prototypes
 void sleep_milliseconds(int);
 void print_transfer(int, int, queue_type_t, queue_type_t);
+void print_process_execution(int, queue_type_t, int);
+double calculate_running_time();
 
 // Global variables used throughout the threads
 int current_process_count = 0;
@@ -56,7 +58,11 @@ void* run_thread(void* args){
     if (current_job != NULL){
         // Sleeps for the time the program is supposed to run
         sleep_milliseconds(current_job->phase_type_and_duration[current_job->current_phase]);
-        // TODO: add a print statement for queue execution
+        print_process_execution(
+            current_job->id, 
+            CPU, 
+            thread_data->thread_number
+        );
 
         current_job->current_phase++;
 
@@ -93,7 +99,11 @@ void* io_thread(void* args){
         if (next_io_job != NULL){
             // emulated the processor running
             sleep_milliseconds(next_io_job->phase_type_and_duration[next_io_job->current_phase * 2 + 1]);
-            // TODO: print that the process ran on an IO thread w/ number
+            print_process_execution(
+                next_io_job->id, 
+                IO, 
+                thread_data->thread_number
+            );
 
             // puts the job on the run queue or finish queue
             if(++next_io_job->current_phase == next_io_job->num_phases){ // checks if completed, then puts on finish queue
@@ -114,7 +124,6 @@ void* io_thread(void* args){
                     CPU
                 );
             }
-            // TODO: Print the queue movement of the process to either finish or processor
         } // else do nothing
     }
     return NULL;
@@ -140,13 +149,16 @@ void* submission_thread(void* args){
             job_queue_add(thread_data->run_queue, new_job);
             
             pthread_mutex_unlock(&process_count_lock);
-            // TODO: mention that job was submitted to CPU thread
+            printf("[%.10lf] Process %d has been created and submitted to CPU thread", calculate_running_time(), new_job->id);
             running_threads_submitted++;
             clock_gettime(CLOCK_MONOTONIC, &interval_start);
         } else if(job_queue_size(thread_data->finish_queue) > 0){ // Finishes jobs
             job* finished_process = job_queue_peek(thread_data->finish_queue);
             if(finished_process->creator_thread_number == thread_data->thread_number){ // terminate job case
-                // TODO: PRINT THAT JOB IS FINISHED
+                printf("[%.10lf] Process %d has been completed.", 
+                    calculate_running_time(), 
+                    finished_process->id
+                );
                 free(finished_process->phase_type_and_duration);
                 free(finished_process);
 
@@ -201,5 +213,14 @@ void print_transfer(
         evaluate_processor_medium_type(theHandlerType),
         theThreadNumber, 
         evaluate_processor_medium_type(theDestinationType)
+    );
+}
+
+void print_process_execution(int thePID, queue_type_t theHandlerType, int theThreadNumber){
+    printf("[%.10lf] Process %d is executing on %s handler %d",
+        calculate_running_time(),
+        thePID, 
+        evaluate_processor_medium_type(theHandlerType), 
+        theThreadNumber
     );
 }
