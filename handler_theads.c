@@ -40,12 +40,25 @@ pthread_mutex_t process_count_lock = PTHREAD_MUTEX_INITIALIZER;
  */
 void* run_thread(void* args){
     processor_thread_param_t* thread_data = (processor_thread_param_t*) args;
-    job* current_job;
-    // See if task is on the process queue
-    if (job_queue_size(thread_data->run_queue)){
-        current_job = job_queue_remove(thread_data->run_queue);
-        
+    job* current_job = job_queue_remove(thread_data->io_queue);
+
+    if (current_job != NULL){
+        // Sleeps for the time the program is supposed to run
+        sleep_milliseconds(current_job->phase_type_and_duration[current_job->current_phase]);
+        // TODO: add a print statement for queue execution
+
+        current_job->current_phase++;
+
+        if (current_job->current_phase == current_job->num_phases){
+            // move process to finished queue
+            current_job->completed = 1;
+            job_queue_add(thread_data->finish_queue, current_job);
+        } else { // put on run queue
+            job_queue_add(thread_data->run_queue, current_job);
+        }
+        // TODO: add print statemtnes for transition between queues
     }
+
     // then pull it off 
     // see task next steps
     return NULL;
@@ -105,6 +118,10 @@ void* subission_thread(void* args){
                 // TODO: PRINT THAT JOB IS FINISHED
                 free(finished_process->phase_type_and_duration);
                 free(finished_process);
+
+                pthread_mutex_lock(&process_count_lock);
+                current_process_count--;
+                pthread_mutex_unlock(&process_count_lock);
             } // else do nothing
         } // else do nothing
 
