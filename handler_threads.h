@@ -28,5 +28,7 @@ typedef struct{
 
 
 void* run_thread(void*);
+void* io_thread(void*);
+void* submission_thread(void*);
 
 #endif

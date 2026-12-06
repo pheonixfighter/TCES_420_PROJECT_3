@@ -55,35 +55,37 @@ void* run_thread(void* args){
     processor_thread_param_t* thread_data = (processor_thread_param_t*) args;
     job* current_job = job_queue_remove(thread_data->io_queue);
 
-    if (current_job != NULL){
-        // Sleeps for the time the program is supposed to run
-        sleep_milliseconds(current_job->phase_type_and_duration[current_job->current_phase]);
-        print_process_execution(
-            current_job->id, 
-            CPU, 
-            thread_data->thread_number
-        );
-
-        current_job->current_phase++;
-
-        if (current_job->current_phase == current_job->num_phases){
-            // move process to finished queue
-            current_job->completed = 1;
-            job_queue_add(thread_data->finish_queue, current_job);
-            print_transfer(
+    while(current_process_count > 0 || job_queue_size(thread_data->io_queue)){
+        if (current_job != NULL){
+            // Sleeps for the time the program is supposed to run
+            sleep_milliseconds(current_job->phase_type_and_duration[current_job->current_phase]);
+            print_process_execution(
                 current_job->id, 
-                thread_data->thread_number, 
                 CPU, 
-                Finish
+                thread_data->thread_number
             );
-        } else { // put on IO queue
-            job_queue_add(thread_data->run_queue, current_job);
-            print_transfer(
-                current_job->id,
-                thread_data->thread_number, 
-                CPU, 
-                IO
-            );
+
+            current_job->current_phase++;
+
+            if (current_job->current_phase == current_job->num_phases){
+                // move process to finished queue
+                current_job->completed = 1;
+                job_queue_add(thread_data->finish_queue, current_job);
+                print_transfer(
+                    current_job->id, 
+                    thread_data->thread_number, 
+                    CPU, 
+                    Finish
+                );
+            } else { // put on IO queue
+                job_queue_add(thread_data->run_queue, current_job);
+                print_transfer(
+                    current_job->id,
+                    thread_data->thread_number, 
+                    CPU, 
+                    IO
+                );
+            }
         }
     }
     return NULL;

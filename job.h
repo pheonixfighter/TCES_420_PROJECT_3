@@ -10,8 +10,8 @@
  */
 
 
-#ifndef JOB
-#define JOB 
+#ifndef JOB_H
+#define JOB_H
 
 
 
