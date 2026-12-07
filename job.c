@@ -35,6 +35,8 @@ job job_generate(int theID, int theNumPhases, int creator_thread){
     new_job.id = theID;
     new_job.num_phases = theNumPhases;
     new_job.completed = 0;
+    new_job.current_phase = 0;
+    new_job.creator_thread_number = creator_thread;
 
 
     // creates 1-d collection of 2-element arrays where the first index contains the type of phase and the second 
@@ -46,7 +48,6 @@ job job_generate(int theID, int theNumPhases, int creator_thread){
     }
 
     new_job.phase_type_and_duration = new_type_and_duration;
-    new_job.completed = 0;
 
     return new_job;
 }

@@ -10,10 +10,18 @@
  */
 
 #include "job_queue.h"
+#include <time.h>
 
 
 #ifndef HANDLER_THREADS_H
 #define HANDLER_THREADS_H
+
+#define TOTAL_THREAD_COUNT 16
+#define IO_THREAD_COUNT 4
+#define PROCESSOR_THREAD_COUNT 8
+#define SUBMISSION_THREAD_COUNT 4
+
+extern struct timespec zero;
 
 /**
  * @brief The parameter for the the run_thread 

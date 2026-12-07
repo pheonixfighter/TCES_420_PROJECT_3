@@ -13,6 +13,7 @@
 #include "job.h"
 #include <pthread.h>
 #include <stdlib.h>
+#include <stdio.h>
 
 
 job_queue job_queue_init(){
@@ -28,9 +29,10 @@ void job_queue_add(job_queue* theQueue, job * theJob){
     pthread_mutex_lock(&theQueue->lock);
     // checks for the backing array being full
     if(theQueue->backing_size == theQueue->size){
-        job **new_data = calloc(theQueue->backing_size * 2, sizeof(*theQueue->data));
+        printf(" EXPANDING CURRENT SIZE: %d", theQueue->size);
+        job **new_data = calloc(theQueue->backing_size * 2, sizeof(job*));
         theQueue->backing_size *= 2;
-        for(int i = 1; i < theQueue->size; i++){
+        for(int i = 0; i < theQueue->size; i++){
             new_data[i] = theQueue->data[i];
         }
         free(theQueue->data);
@@ -46,6 +48,7 @@ void job_queue_add(job_queue* theQueue, job * theJob){
 job* job_queue_remove(job_queue* theQueue){
     pthread_mutex_lock(&theQueue->lock);
     if(theQueue->size == 0){
+        pthread_mutex_unlock(&theQueue->lock);
         return NULL;
     } else{
         job* firstJob = theQueue->data[0];
@@ -54,14 +57,19 @@ job* job_queue_remove(job_queue* theQueue){
         for(int i = 0; i < theQueue->size - 1; i++){
             theQueue->data[i] = theQueue->data[i + 1];
         }
+        theQueue->size--;
+        pthread_mutex_unlock(&theQueue->lock);
         return firstJob;
     }
-    pthread_mutex_unlock(&theQueue->lock);
 }
 
 // TODO: Add a peek function
 job* job_queue_peek(job_queue* theQueue){
-    return theQueue->data[0];
+    if(theQueue->size == 0){
+        return NULL;
+    } else {
+        return theQueue->data[0];
+    }
 }
 
 int job_queue_size(job_queue* theQueue){
