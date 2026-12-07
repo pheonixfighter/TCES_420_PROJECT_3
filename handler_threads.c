@@ -39,8 +39,8 @@ void print_transfer(int, int, queue_type_t, queue_type_t);
 void print_process_execution(int, queue_type_t, int);
 double calculate_running_time();
 // Global variables used throughout the threads
-int processes_created = 0, processes_finished = 0;
-int next_pid = 0;
+int processes_created = 0;
+int processes_finished = 0;
 int submission_threads_finished = 0;
 pthread_mutex_t process_count_lock = PTHREAD_MUTEX_INITIALIZER;
 pthread_mutex_t finished_process_count_lock = PTHREAD_MUTEX_INITIALIZER;
